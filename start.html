@@ -18,13 +18,20 @@
 <script>
 (function () {
   var q = window.location.search || "";
+  var adding = /[?&]dodaj=1/.test(q);
+  /* W Safari z parametrem dodaj=1 zostajemy na tej stronie, żeby ikonę
+     zapisać do adresu start.html. Z ikony (tryb pełnoekranowy) zawsze
+     przechodzimy do świeżej wersji stacji. */
+  if (adding && !window.navigator.standalone) { return; }
+  q = q.replace(/([?&])dodaj=1&?/, "$1").replace(/[?&]$/, "");
   var sep = q ? "&" : "?";
   window.location.replace("index.html" + q + sep + "odswiez=" + (new Date()).getTime());
 }());
 </script>
 </head>
 <body>
-<p>Otwieram stację pogodową…</p>
+<p>Teraz dodaj tę stronę do ekranu początkowego:<br>Udostępnij → „Do ekranu początkowego”.</p>
+<p>Ikona będzie zawsze otwierać świeżą wersję stacji.</p>
 <p><a href="index.html">Dotknij, jeśli strona sama się nie otworzy</a></p>
 </body>
 </html>
