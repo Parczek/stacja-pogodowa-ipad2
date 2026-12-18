@@ -216,6 +216,78 @@
     .day:nth-child(2n) { margin-right: 0; }
     .btn { margin-left: 0; margin-right: 8px; }
   }
+
+  /* ---------- dopasowanie do ekranu iPada 2 (1024x768 / 768x1024) ---------- */
+  @media (min-width: 900px) and (max-width: 1100px) {
+    body { padding-bottom: 6px; }
+    .wrap { max-width: 1024px; padding: 8px 14px 0 14px; }
+    .loc-btn { font-size: 15px; padding: 8px 14px; min-height: 38px; margin-bottom: 4px; }
+    .clock { font-size: 96px; font-weight: 200; }
+    .clock .sec { font-size: 34px; }
+    .date-line { font-size: 18px; margin-top: 0; }
+    .hero { margin-top: 0; }
+    .now { padding: 2px 16px 0 2px; }
+    .place { font-size: 26px; }
+    .place-sub { font-size: 14px; }
+    .now-icon, .now-icon svg { width: 104px; height: 104px; }
+    .now-icon { -webkit-flex-basis: 104px; flex-basis: 104px; }
+    .big-temp { font-size: 112px; }
+    .big-temp .deg { font-size: 54px; }
+    .cond { font-size: 25px; margin-top: 0; }
+    .feels { font-size: 16px; margin-top: 2px; }
+    .metrics { padding-top: 4px; }
+    .metric { padding: 8px 12px 7px 12px; margin-bottom: 8px; border-radius: 13px; }
+    .metric .m-label { font-size: 11px; }
+    .metric .m-value { font-size: 26px; }
+    .metric .m-value .unit { font-size: 14px; }
+    .metric .m-sub { font-size: 13px; }
+    .section-title { font-size: 17px; margin: 10px 0 6px 2px; }
+    .panel { padding: 8px 12px 4px 12px; border-radius: 14px; }
+    .chart-box svg { height: 92px; }
+    .hour { padding: 4px 2px 5px 2px; }
+    .hour .h-time { font-size: 13px; }
+    .hour .h-icon, .hour .h-icon svg { width: 28px; height: 28px; }
+    .hour .h-temp { font-size: 17px; }
+    .hour .h-rain { font-size: 11px; min-height: 14px; }
+    .day { padding: 7px 4px 6px 4px; margin-bottom: 6px; border-radius: 13px; }
+    .day .d-name { font-size: 14px; }
+    .day .d-date { font-size: 11px; }
+    .day .d-icon, .day .d-icon svg { width: 36px; height: 36px; margin: 3px auto 1px auto; }
+    .day .d-temp { font-size: 18px; }
+    .day .d-rain, .day .d-wind { font-size: 11px; min-height: 13px; }
+    .statusbar { margin-top: 6px; padding-top: 8px; }
+    .status { font-size: 13px; margin-bottom: 4px; }
+    .btn { font-size: 14px; padding: 8px 14px; min-height: 38px; margin-bottom: 4px; }
+  }
+  @media (min-width: 700px) and (max-width: 899px) {
+    body { padding-bottom: 8px; }
+    .wrap { max-width: 768px; padding: 10px 14px 0 14px; }
+    .loc-btn { font-size: 15px; padding: 9px 14px; min-height: 40px; }
+    .clock { font-size: 88px; }
+    .clock .sec { font-size: 32px; }
+    .date-line { font-size: 18px; }
+    .now { padding: 4px 14px 0 2px; }
+    .place { font-size: 27px; }
+    .now-icon, .now-icon svg { width: 100px; height: 100px; }
+    .now-icon { -webkit-flex-basis: 100px; flex-basis: 100px; }
+    .big-temp { font-size: 108px; }
+    .big-temp .deg { font-size: 52px; }
+    .cond { font-size: 25px; }
+    .feels { font-size: 16px; }
+    .metric { padding: 9px 12px 8px 12px; margin-bottom: 9px; }
+    .metric .m-value { font-size: 27px; }
+    .metric .m-sub { font-size: 13px; }
+    .section-title { font-size: 18px; margin: 14px 0 8px 2px; }
+    .panel { padding: 10px 12px 6px 12px; }
+    .chart-box svg { height: 110px; }
+    .hour { width: 16.666%; padding: 5px 2px 6px 2px; }
+    .hour .h-icon, .hour .h-icon svg { width: 32px; height: 32px; }
+    .day { width: 23.5%; margin-right: 2%; padding: 9px 4px 8px 4px; margin-bottom: 9px; }
+    .day:nth-child(4n) { margin-right: 0; }
+    .day .d-icon, .day .d-icon svg { width: 42px; height: 42px; }
+    .statusbar { margin-top: 10px; padding-top: 10px; }
+    .btn { font-size: 15px; padding: 9px 16px; min-height: 40px; }
+  }
 </style>
 </head>
 <body>
