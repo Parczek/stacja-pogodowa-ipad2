@@ -381,6 +381,81 @@
     .btn { font-size: 14px; padding: 8px 14px; min-height: 38px; }
     #btn-github { display: none; }
   }
+
+  /* ---------- proste animacje (zgodne ze starym Safari) ---------- */
+  @-webkit-keyframes fadeUp { from { opacity: 0; -webkit-transform: translateY(14px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @-webkit-keyframes floaty { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-7px); } }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @-webkit-keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  @-webkit-keyframes drift { from { -webkit-transform: translateX(-140px); } to { -webkit-transform: translateX(1120px); } }
+  @keyframes drift { from { transform: translateX(-140px); } to { transform: translateX(1120px); } }
+  @-webkit-keyframes fall { from { -webkit-transform: translateY(-30px); opacity: 0; } 12% { opacity: .85; } to { -webkit-transform: translateY(800px); opacity: .15; } }
+  @keyframes fall { from { transform: translateY(-30px); opacity: 0; } 12% { opacity: .85; } to { transform: translateY(800px); opacity: .15; } }
+  @-webkit-keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  @-webkit-keyframes glowPulse { 0%,100% { opacity: .45; } 50% { opacity: .85; } }
+  @keyframes glowPulse { 0%,100% { opacity: .45; } 50% { opacity: .85; } }
+
+  .topbar, .hero, .section-title, .panel, .days, .statusbar {
+    -webkit-animation: fadeUp .7s ease both; animation: fadeUp .7s ease both;
+  }
+  .hero { -webkit-animation-delay: .08s; animation-delay: .08s; }
+  .section-title { -webkit-animation-delay: .16s; animation-delay: .16s; }
+  .panel { -webkit-animation-delay: .22s; animation-delay: .22s; }
+  .days { -webkit-animation-delay: .3s; animation-delay: .3s; }
+  .statusbar { -webkit-animation-delay: .38s; animation-delay: .38s; }
+  .now-icon { -webkit-animation: floaty 4.5s ease-in-out infinite; animation: floaty 4.5s ease-in-out infinite; }
+  .status .dot { -webkit-animation: pulseDot 2.2s ease-in-out infinite; animation: pulseDot 2.2s ease-in-out infinite; }
+  .loc-btn, .btn { -webkit-transition: background .25s ease, color .25s ease; transition: background .25s ease, color .25s ease; }
+  .metric, .day { -webkit-transition: background .3s ease; transition: background .3s ease; }
+
+  #sky { position: fixed; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; }
+  .sky-cloud {
+    position: absolute; width: 150px; height: 44px; border-radius: 999px;
+    background: rgba(255,255,255,.10);
+    -webkit-animation: drift linear infinite; animation: drift linear infinite;
+  }
+  .sky-cloud:before, .sky-cloud:after {
+    content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.10);
+  }
+  .sky-cloud:before { width: 66px; height: 66px; left: 24px; top: -30px; }
+  .sky-cloud:after { width: 46px; height: 46px; right: 22px; top: -20px; }
+  .sky-drop {
+    position: absolute; top: -30px; width: 2px; height: 16px; border-radius: 2px;
+    background: rgba(143,208,255,.75);
+    -webkit-transform: rotate(12deg);
+    -webkit-animation: fall linear infinite; animation: fall linear infinite;
+  }
+  .sky-flake {
+    position: absolute; top: -20px; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,.9);
+    -webkit-animation: fall linear infinite; animation: fall linear infinite;
+  }
+  .sky-star {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: #ffffff;
+    -webkit-animation: twinkle ease-in-out infinite; animation: twinkle ease-in-out infinite;
+  }
+  .sky-glow {
+    position: absolute; right: -90px; top: -110px; width: 340px; height: 340px; border-radius: 50%;
+    background: rgba(245,185,66,.20);
+    -webkit-animation: glowPulse 5s ease-in-out infinite; animation: glowPulse 5s ease-in-out infinite;
+  }
+
+  /* ---------- jeszcze większy zegar ---------- */
+  @media (min-width: 900px) and (max-width: 1100px) and (max-height: 820px) {
+    .clock { font-size: 104px; letter-spacing: 0; }
+    .clock .sec { font-size: 36px; }
+    .date-line { font-size: 17px; }
+  }
+  @media (min-width: 700px) and (max-width: 899px) and (min-height: 900px) {
+    .clock { font-size: 96px; letter-spacing: 0; }
+    .clock .sec { font-size: 34px; }
+    .date-line { font-size: 18px; }
+  }
 </style>
 <script>
 /* Ikona na ekranie początkowym iOS 9 potrafi trzymać starą kopię strony.
@@ -396,6 +471,7 @@
 </script>
 </head>
 <body>
+<div id="sky" aria-hidden="true"></div>
 <div class="wrap">
 
   <div class="topbar">
@@ -709,6 +785,53 @@
     });
   }
 
+
+  /* ---------- animowane tło zależne od pogody ---------- */
+  var skyMode = "";
+  function setSky(code, isDay) {
+    var mode = "clouds";
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) { mode = "rain"; }
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) { mode = "snow"; }
+    else if (code <= 1 && isDay) { mode = "sun"; }
+    else if (code <= 2 && !isDay) { mode = "stars"; }
+    if (mode === skyMode) { return; }
+    skyMode = mode;
+    var sky = $("sky"), html = "", i, left, delay, dur;
+    if (mode === "sun") { html += '<div class="sky-glow"></div>'; }
+    if (mode === "clouds" || mode === "sun" || mode === "stars") {
+      for (i = 0; i < 4; i++) {
+        html += '<div class="sky-cloud" style="top:' + (26 + i * 74) + 'px;left:-160px;' +
+          '-webkit-animation-duration:' + (85 + i * 27) + 's;animation-duration:' + (85 + i * 27) + 's;' +
+          '-webkit-animation-delay:-' + (i * 23) + 's;animation-delay:-' + (i * 23) + 's"></div>';
+      }
+    }
+    if (mode === "rain") {
+      for (i = 0; i < 42; i++) {
+        left = (i * 37) % 100; delay = (i % 14) * 0.14; dur = 0.85 + (i % 5) * 0.12;
+        html += '<div class="sky-drop" style="left:' + left + '%;' +
+          '-webkit-animation-duration:' + dur + 's;animation-duration:' + dur + 's;' +
+          '-webkit-animation-delay:-' + delay + 's;animation-delay:-' + delay + 's"></div>';
+      }
+    }
+    if (mode === "snow") {
+      for (i = 0; i < 34; i++) {
+        left = (i * 43) % 100; delay = (i % 16) * 0.45; dur = 6 + (i % 6);
+        html += '<div class="sky-flake" style="left:' + left + '%;' +
+          '-webkit-animation-duration:' + dur + 's;animation-duration:' + dur + 's;' +
+          '-webkit-animation-delay:-' + delay + 's;animation-delay:-' + delay + 's"></div>';
+      }
+    }
+    if (mode === "stars") {
+      for (i = 0; i < 36; i++) {
+        left = (i * 53) % 100;
+        html += '<div class="sky-star" style="left:' + left + '%;top:' + ((i * 29) % 55) + '%;' +
+          '-webkit-animation-duration:' + (2 + (i % 4)) + 's;animation-duration:' + (2 + (i % 4)) + 's;' +
+          '-webkit-animation-delay:-' + ((i % 7) * 0.4) + 's;animation-delay:-' + ((i % 7) * 0.4) + 's"></div>';
+      }
+    }
+    sky.innerHTML = html;
+  }
+
   /* ---------- renderowanie ---------- */
   function timePart(iso) { return iso ? iso.substring(11, 16) : "--:--"; }
 
@@ -720,6 +843,7 @@
     var isDay = c.is_day === 1;
 
     document.body.className = isDay ? "" : "night";
+    setSky(c.weather_code, isDay);
     $("place").innerHTML = loc.name;
     $("place-sub").innerHTML = loc.sub;
     $("temp").innerHTML = fmtTemp(c.temperature_2m);
