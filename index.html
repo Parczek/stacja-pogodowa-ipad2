@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pogoda">
+<link rel="icon" href="data:,">
+<title>Stacja pogodowa — iPad 2</title>
+<style>
+  * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #0b1d33;
+    background: -webkit-linear-gradient(top, #12365e 0%, #0b1d33 55%, #071426 100%);
+    background: linear-gradient(to bottom, #12365e 0%, #0b1d33 55%, #071426 100%);
+    color: #f2f7fc;
+    min-height: 100%;
+    padding-bottom: 24px;
+  }
+  body.night {
+    background: #050d1a;
+    background: -webkit-linear-gradient(top, #0a1a30 0%, #050d1a 60%, #030812 100%);
+    background: linear-gradient(to bottom, #0a1a30 0%, #050d1a 60%, #030812 100%);
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 0 20px; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: flex-start; align-items: flex-start;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  }
+  .loc-switch { margin: 4px 16px 10px 0; }
+  .loc-btn {
+    font-family: inherit; font-size: 17px; font-weight: 600;
+    color: #cfe3f5; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.28); border-radius: 999px;
+    padding: 11px 20px; margin: 0 8px 8px 0; cursor: pointer; min-height: 46px;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  .loc-btn.active { background: #f5b942; border-color: #f5b942; color: #1c2b3a; }
+  .clock-box { text-align: right; margin-bottom: 6px; }
+  .clock { font-size: 64px; font-weight: 200; line-height: 1; letter-spacing: 1px; }
+  .clock .sec { font-size: 26px; color: #9db9d4; }
+  .date-line { font-size: 19px; color: #cfe3f5; margin-top: 4px; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .now {
+    -webkit-flex: 1 1 430px; flex: 1 1 430px;
+    padding: 10px 24px 6px 4px; min-width: 300px;
+  }
+  .place { font-size: 30px; font-weight: 600; margin: 0; }
+  .place-sub { font-size: 16px; color: #9db9d4; margin: 2px 0 0 0; }
+  .now-main {
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    margin-top: 6px;
+  }
+  .now-icon { width: 150px; height: 150px; -webkit-flex: 0 0 150px; flex: 0 0 150px; }
+  .now-icon svg { width: 150px; height: 150px; display: block; }
+  .big-temp { font-size: 148px; font-weight: 100; line-height: 1; margin-left: 6px; }
+  .big-temp .deg { font-size: 72px; font-weight: 200; vertical-align: top; }
+  .cond { font-size: 30px; font-weight: 500; margin: 4px 0 0 2px; }
+  .feels { font-size: 19px; color: #cfe3f5; margin: 6px 0 0 2px; line-height: 1.45; }
+  .feels b { color: #ffffff; font-weight: 600; }
+
+  .metrics {
+    -webkit-flex: 1 1 430px; flex: 1 1 430px;
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    -webkit-align-content: flex-start; align-content: flex-start;
+    min-width: 300px; padding-top: 14px;
+  }
+  .metric {
+    width: 48%; margin: 0 2% 12px 0;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 14px 16px 12px 16px;
+  }
+  .metric:nth-child(2n) { margin-right: 0; width: 50%; }
+  .metric .m-label { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: #9db9d4; }
+  .metric .m-value { font-size: 34px; font-weight: 300; margin-top: 3px; line-height: 1.15; }
+  .metric .m-value .unit { font-size: 17px; color: #cfe3f5; }
+  .metric .m-sub { font-size: 15px; color: #cfe3f5; margin-top: 2px; line-height: 1.35; }
+  .wind-arrow { display: inline-block; width: 22px; height: 22px; vertical-align: -3px; margin-right: 4px; }
+  .aqi-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: #8a9bab; }
+
+  /* ---------- sections ---------- */
+  .section-title { font-size: 20px; font-weight: 600; margin: 26px 0 12px 2px; }
+  .section-title .hint { font-size: 15px; font-weight: 400; color: #9db9d4; }
+  .panel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 16px 18px 10px 18px;
+  }
+  .chart-box svg { width: 100%; height: auto; display: block; }
+  .hours {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .hour {
+    width: 8.333%; text-align: center; padding: 8px 2px 10px 2px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+  }
+  .hour .h-time { font-size: 15px; color: #9db9d4; }
+  .hour .h-icon { width: 38px; height: 38px; margin: 4px auto 2px auto; }
+  .hour .h-icon svg { width: 38px; height: 38px; display: block; }
+  .hour .h-temp { font-size: 20px; font-weight: 600; }
+  .hour .h-rain { font-size: 13px; color: #8fd0ff; min-height: 17px; }
+
+  .days {
+    display: -webkit-flex; display: flex;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  }
+  .day {
+    width: 13.28%; margin: 0 1% 12px 0; text-align: center;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 14px 6px 12px 6px;
+  }
+  .day:last-child { margin-right: 0; }
+  .day.today { border-color: rgba(245,185,66,0.65); background: rgba(245,185,66,0.10); }
+  .day .d-name { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+  .day .d-date { font-size: 13px; color: #9db9d4; margin-top: 1px; }
+  .day .d-icon { width: 52px; height: 52px; margin: 8px auto 4px auto; }
+  .day .d-icon svg { width: 52px; height: 52px; display: block; }
+  .day .d-temp { font-size: 21px; font-weight: 600; }
+  .day .d-temp .min { color: #9db9d4; font-weight: 400; }
+  .day .d-rain { font-size: 13px; color: #8fd0ff; margin-top: 3px; min-height: 17px; }
+  .day .d-wind { font-size: 13px; color: #cfe3f5; margin-top: 1px; }
+
+  /* ---------- footer / status ---------- */
+  .statusbar {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: center; align-items: center;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    margin-top: 22px; padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+  }
+  .status { font-size: 15px; color: #cfe3f5; line-height: 1.5; margin: 0 16px 10px 0; }
+  .status a { color: #8fd0ff; }
+  .status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #f5b942; margin-right: 7px; }
+  .status .dot.ok { background: #4ade80; }
+  .status .dot.err { background: #f87171; }
+  .actions { margin-bottom: 10px; }
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: 600;
+    color: #eaf3fb; background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.30); border-radius: 999px;
+    padding: 11px 20px; margin: 0 0 8px 8px; cursor: pointer; min-height: 46px;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  .btn.primary { background: #f5b942; border-color: #f5b942; color: #1c2b3a; }
+  .error-box {
+    display: none; margin-top: 18px; padding: 16px 18px;
+    background: rgba(248,113,113,0.14); border: 1px solid rgba(248,113,113,0.55);
+    border-radius: 16px; font-size: 17px; line-height: 1.5;
+  }
+
+  /* ---------- GitHub panel ---------- */
+  .github-panel {
+    display: none; margin-top: 18px; padding: 20px 22px 14px 22px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
+  }
+  .github-panel.open { display: block; }
+  .github-panel h2 { font-size: 22px; margin: 0 0 10px 0; }
+  .github-panel p, .github-panel li { font-size: 16px; line-height: 1.55; color: #dcebf8; }
+  .github-panel ol { margin: 8px 0 8px 0; padding-left: 24px; }
+  .github-panel code {
+    font-family: Menlo, Consolas, monospace; font-size: 14px;
+    background: rgba(0,0,0,0.35); border-radius: 6px; padding: 2px 7px; color: #ffd98a;
+    word-break: break-all;
+  }
+  .github-panel .btn { margin: 6px 8px 10px 0; }
+  .github-panel a { color: #8fd0ff; }
+
+  /* ---------- iPad portrait / small screens ---------- */
+  @media (max-width: 860px) {
+    .clock { font-size: 48px; }
+    .big-temp { font-size: 104px; }
+    .big-temp .deg { font-size: 52px; }
+    .now-icon, .now-icon svg { width: 110px; height: 110px; }
+    .now-icon { -webkit-flex-basis: 110px; flex-basis: 110px; }
+    .hour { width: 16.666%; }
+    .day { width: 23.5%; margin-right: 2%; }
+    .day:nth-child(4n) { margin-right: 0; }
+    .day:last-child { margin-right: 0; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 14px 14px 0 14px; }
+    .clock-box { text-align: left; }
+    .clock { font-size: 44px; }
+    .place { font-size: 25px; }
+    .big-temp { font-size: 88px; }
+    .big-temp .deg { font-size: 44px; }
+    .now-icon, .now-icon svg { width: 92px; height: 92px; }
+    .now-icon { -webkit-flex-basis: 92px; flex-basis: 92px; }
+    .cond { font-size: 24px; }
+    .metric .m-value { font-size: 27px; }
+    .hour { width: 25%; }
+    .day { width: 48%; margin-right: 4%; }
+    .day:nth-child(2n) { margin-right: 0; }
+    .btn { margin-left: 0; margin-right: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="loc-switch" role="group" aria-label="Wybór lokalizacji">
+      <button type="button" class="loc-btn" id="btn-warszawa">Warszawa · Czerniaków</button>
+      <button type="button" class="loc-btn" id="btn-kamienczyk">Kamieńczyk nad Bugiem</button>
+    </div>
+    <div class="clock-box">
+      <div class="clock"><span id="clock">--:--</span><span class="sec" id="clock-sec"></span></div>
+      <div class="date-line" id="date-line">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="now">
+      <h1 class="place" id="place">Warszawa</h1>
+      <p class="place-sub" id="place-sub">Czerniaków, Dolny Mokotów</p>
+      <div class="now-main">
+        <div class="now-icon" id="now-icon" aria-hidden="true"></div>
+        <div class="big-temp"><span id="temp">--</span><span class="deg">°C</span></div>
+      </div>
+      <p class="cond" id="cond">Ładowanie pogody…</p>
+      <p class="feels" id="feels">&nbsp;</p>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="m-label">Wiatr</div>
+        <div class="m-value"><span class="wind-arrow" id="wind-arrow"></span><span id="wind">--</span> <span class="unit">km/h</span></div>
+        <div class="m-sub" id="wind-sub">&nbsp;</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Wilgotność</div>
+        <div class="m-value"><span id="humidity">--</span><span class="unit"> %</span></div>
+        <div class="m-sub" id="humidity-sub">&nbsp;</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Ciśnienie</div>
+        <div class="m-value"><span id="pressure">--</span> <span class="unit">hPa</span></div>
+        <div class="m-sub" id="pressure-sub">&nbsp;</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Opady teraz</div>
+        <div class="m-value"><span id="precip">--</span> <span class="unit">mm</span></div>
+        <div class="m-sub" id="precip-sub">&nbsp;</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Zachmurzenie</div>
+        <div class="m-value"><span id="clouds">--</span><span class="unit"> %</span></div>
+        <div class="m-sub" id="sun-sub">&nbsp;</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Jakość powietrza</div>
+        <div class="m-value"><span class="aqi-dot" id="aqi-dot"></span><span id="aqi">--</span></div>
+        <div class="m-sub" id="aqi-sub">PM2,5 i PM10 — pobieranie…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+
+  <h2 class="section-title">Najbliższe 12 godzin</h2>
+  <div class="panel">
+    <div class="chart-box" id="chart"></div>
+    <div class="hours" id="hours"></div>
+  </div>
+
+  <h2 class="section-title">Prognoza na 7 dni</h2>
+  <div class="days" id="days"></div>
+
+  <div class="statusbar">
+    <p class="status">
+      <span class="dot" id="status-dot"></span><span id="status-text">Pobieranie danych…</span><br>
+      Dane: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · odświeżanie co 15 minut
+    </p>
+    <div class="actions">
+      <button type="button" class="btn" id="btn-refresh">Odśwież teraz</button>
+      <button type="button" class="btn primary" id="btn-github">Link na GitHub / pobierz plik</button>
+    </div>
+  </div>
+
+  <div class="github-panel" id="github-panel">
+    <h2>Bezpośredni link na GitHub Pages</h2>
+    <p>Ta strona to jeden samodzielny plik HTML — działa na iPadzie 2 (stary Safari, iOS 9) i nie potrzebuje serwera ani klucza API. Żeby mieć stały, bezpośredni link, wgraj ją raz na swoje konto GitHub:</p>
+    <ol>
+      <li>Pobierz plik przyciskiem poniżej (na komputerze lub nowszym iPadzie) — zapisze się jako <code>index.html</code>.</li>
+      <li>Na <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> utwórz publiczne repozytorium, np. <code>pogoda</code>, i wgraj do niego plik <code>index.html</code> (przycisk „uploading an existing file”).</li>
+      <li>W repozytorium wejdź w <b>Settings → Pages</b>, w „Build and deployment” wybierz gałąź <code>main</code> i folder <code>/ (root)</code>, zapisz.</li>
+      <li>Po chwili strona będzie pod adresem <code>https://parczek.github.io/pogoda/</code> — otwórz go na iPadzie 2 w Safari i dodaj do ekranu początkowego (Udostępnij → „Do ekranu początkowego”), a będzie otwierać się na pełny ekran jak aplikacja.</li>
+    </ol>
+    <p>Dla Kamieńczyka dopisz do linku <code>?lokalizacja=kamienczyk</code>, np. <code>https://parczek.github.io/pogoda/?lokalizacja=kamienczyk</code> — możesz zrobić osobną ikonę na ekranie początkowym dla każdej lokalizacji.</p>
+    <button type="button" class="btn primary" id="btn-download">Pobierz index.html</button>
+    <button type="button" class="btn" id="btn-close-github">Zamknij</button>
+    <p id="download-note"></p>
+  </div>
+
+</div>
+
+<script>
+/* Stacja pogodowa dla iPada 2 — czysty ES5 + XMLHttpRequest (Safari iOS 9).
+   Dane: Open-Meteo (bez klucza API, CORS). Odświeżanie co 15 minut. */
+(function () {
+  "use strict";
+
+  var LOCATIONS = {
+    warszawa:   { name: "Warszawa",   sub: "Czerniaków, Dolny Mokotów", lat: 52.2084, lon: 21.0557 },
+    kamienczyk: { name: "Kamieńczyk", sub: "nad Bugiem, koło Wyszkowa", lat: 52.6025, lon: 21.5396 }
+  };
+
+  var currentKey = "warszawa";
+  if (/[?&]lokalizacja=kamienczyk/.test(window.location.search)) { currentKey = "kamienczyk"; }
+  var lastGoodAt = null;
+  var hasData = false;
+
+  var DAYS_PL = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+  var DAYS_SHORT = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
+  var MONTHS_PL = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+                   "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtTemp(v) { return (v === null || v === undefined) ? "--" : String(Math.round(v)); }
+  function fmt1(v) {
+    if (v === null || v === undefined) { return "--"; }
+    return (Math.round(v * 10) / 10).toString().replace(".", ",");
+  }
+
+  /* ---------- ikony SVG wg kodu WMO ---------- */
+  function iconSvg(code, isDay) {
+    var sun = '<circle cx="50" cy="50" r="17" fill="#f5b942"/>' +
+      '<g stroke="#f5b942" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="50" y1="12" x2="50" y2="22"/><line x1="50" y1="78" x2="50" y2="88"/>' +
+      '<line x1="12" y1="50" x2="22" y2="50"/><line x1="78" y1="50" x2="88" y2="50"/>' +
+      '<line x1="23" y1="23" x2="30" y2="30"/><line x1="70" y1="70" x2="77" y2="77"/>' +
+      '<line x1="77" y1="23" x2="70" y2="30"/><line x1="30" y1="70" x2="23" y2="77"/></g>';
+    var moon = '<path d="M66 14 A38 38 0 1 0 86 66 A30 30 0 0 1 66 14 Z" fill="#dbeafe"/>' +
+      '<circle cx="76" cy="26" r="3.5" fill="#f5b942"/><circle cx="86" cy="44" r="2.5" fill="#f5b942"/>';
+    var cloud = '<path d="M30 74 a16 16 0 0 1 -2-31.8 A22 22 0 0 1 70 34 a17 17 0 0 1 4 40 Z" fill="#c7d7e8"/>';
+    var cloudDark = '<path d="M30 70 a16 16 0 0 1 -2-31.8 A22 22 0 0 1 70 30 a17 17 0 0 1 4 40 Z" fill="#8fa9c2"/>';
+    var smallSun = '<circle cx="34" cy="34" r="13" fill="#f5b942"/>' +
+      '<g stroke="#f5b942" stroke-width="4.5" stroke-linecap="round">' +
+      '<line x1="34" y1="8" x2="34" y2="15"/><line x1="8" y1="34" x2="15" y2="34"/>' +
+      '<line x1="16" y1="16" x2="21" y2="21"/><line x1="52" y1="16" x2="47" y2="21"/></g>';
+    var smallMoon = '<path d="M44 10 A24 24 0 1 0 56 44 A19 19 0 0 1 44 10 Z" fill="#dbeafe"/>';
+    var cloudLow = '<path d="M34 82 a14 14 0 0 1 -1.8-27.8 A19 19 0 0 1 69 46 a15 15 0 0 1 3.5 36 Z" fill="#c7d7e8"/>';
+    var rain = '<g stroke="#5ec2ff" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="36" y1="80" x2="32" y2="92"/><line x1="52" y1="80" x2="48" y2="92"/>' +
+      '<line x1="68" y1="80" x2="64" y2="92"/></g>';
+    var snow = '<g fill="#ffffff"><circle cx="36" cy="84" r="4"/><circle cx="52" cy="90" r="4"/>' +
+      '<circle cx="68" cy="84" r="4"/></g>';
+    var bolt = '<polygon points="54,72 40,94 50,94 44,108 64,84 53,84" fill="#f5b942" transform="translate(0,-14)"/>';
+    var fog = '<g stroke="#a9c2da" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="26" y1="82" x2="76" y2="82"/><line x1="32" y1="93" x2="70" y2="93"/></g>';
+
+    var inner;
+    if (code === 0) { inner = isDay ? sun : moon; }
+    else if (code === 1 || code === 2) { inner = (isDay ? smallSun : smallMoon) + cloudLow; }
+    else if (code === 3) { inner = cloud; }
+    else if (code === 45 || code === 48) { inner = cloud + fog; }
+    else if (code >= 51 && code <= 57) { inner = cloud + rain; }
+    else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) { inner = cloudDark + rain; }
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) { inner = cloud + snow; }
+    else if (code >= 95) { inner = cloudDark + bolt; }
+    else { inner = cloud; }
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  function condText(code) {
+    var map = {
+      0: "Bezchmurnie", 1: "Przeważnie słonecznie", 2: "Częściowe zachmurzenie",
+      3: "Pochmurno", 45: "Mgła", 48: "Mgła osadzająca szadź",
+      51: "Słaba mżawka", 53: "Mżawka", 55: "Gęsta mżawka",
+      56: "Marznąca mżawka", 57: "Marznąca mżawka",
+      61: "Słaby deszcz", 63: "Deszcz", 65: "Silny deszcz",
+      66: "Marznący deszcz", 67: "Marznący deszcz",
+      71: "Słaby śnieg", 73: "Śnieg", 75: "Silny śnieg", 77: "Ziarna śniegu",
+      80: "Przelotny deszcz", 81: "Przelotny deszcz", 82: "Ulewa",
+      85: "Przelotny śnieg", 86: "Przelotny śnieg",
+      95: "Burza", 96: "Burza z gradem", 99: "Burza z gradem"
+    };
+    return map[code] || "Pogoda zmienna";
+  }
+
+  function windDirText(deg) {
+    var dirs = ["z północy", "z północnego wschodu", "ze wschodu", "z południowego wschodu",
+                "z południa", "z południowego zachodu", "z zachodu", "z północnego zachodu"];
+    return dirs[Math.round(deg / 45) % 8];
+  }
+
+  function aqiInfo(aqi) {
+    if (aqi === null || aqi === undefined) { return { text: "--", color: "#8a9bab" }; }
+    if (aqi <= 20) { return { text: "Bardzo dobra", color: "#4ade80" }; }
+    if (aqi <= 40) { return { text: "Dobra", color: "#a3e635" }; }
+    if (aqi <= 60) { return { text: "Umiarkowana", color: "#f5b942" }; }
+    if (aqi <= 80) { return { text: "Zła", color: "#fb923c" }; }
+    if (aqi <= 100) { return { text: "Bardzo zła", color: "#f87171" }; }
+    return { text: "Ekstremalnie zła", color: "#c084fc" };
+  }
+
+  /* ---------- zegar ---------- */
+  function tickClock() {
+    var now = new Date();
+    $("clock").innerHTML = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    $("clock-sec").innerHTML = ":" + pad(now.getSeconds());
+    var dayName = DAYS_PL[now.getDay()];
+    $("date-line").innerHTML = dayName.charAt(0).toUpperCase() + dayName.substring(1) + ", " + now.getDate() + " " +
+      MONTHS_PL[now.getMonth()] + " " + now.getFullYear();
+  }
+
+  /* ---------- pobieranie danych ---------- */
+  function getJson(url, onOk, onErr) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.timeout = 20000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) { return; }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { onOk(JSON.parse(xhr.responseText)); }
+        catch (e) { onErr(); }
+      } else { onErr(); }
+    };
+    xhr.onerror = onErr;
+    xhr.ontimeout = onErr;
+    xhr.send();
+  }
+
+  function setStatus(kind, text) {
+    $("status-dot").className = "dot" + (kind ? " " + kind : "");
+    $("status-text").innerHTML = text;
+  }
+
+  function loadWeather() {
+    var loc = LOCATIONS[currentKey];
+    setStatus("", "Pobieranie danych dla: " + loc.name + "…");
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.lat +
+      "&longitude=" + loc.lon +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+      "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,precipitation_probability_max,wind_speed_10m_max" +
+      "&timezone=Europe%2FWarsaw&forecast_days=7";
+    getJson(url, function (data) {
+      render(data);
+      lastGoodAt = new Date();
+      hasData = true;
+      $("error-box").style.display = "none";
+      setStatus("ok", "Aktualizacja: " + pad(lastGoodAt.getHours()) + ":" + pad(lastGoodAt.getMinutes()) +
+        " · " + loc.name);
+    }, function () {
+      if (hasData && lastGoodAt) {
+        setStatus("err", "Brak połączenia — pokazuję ostatnie dane z " +
+          pad(lastGoodAt.getHours()) + ":" + pad(lastGoodAt.getMinutes()) + ". Próba ponownie za 15 minut.");
+      } else {
+        setStatus("err", "Nie udało się pobrać pogody.");
+        var box = $("error-box");
+        box.style.display = "block";
+        box.innerHTML = "Nie udało się połączyć z serwisem pogodowym. Sprawdź Wi-Fi na iPadzie " +
+          "i dotknij „Odśwież teraz”. Strona sama spróbuje ponownie za 15 minut.";
+        $("cond").innerHTML = "Brak danych";
+      }
+    });
+    loadAir(loc);
+  }
+
+  function loadAir(loc) {
+    var url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + loc.lat +
+      "&longitude=" + loc.lon + "&current=european_aqi,pm2_5,pm10&timezone=Europe%2FWarsaw";
+    getJson(url, function (data) {
+      var c = data.current || {};
+      var info = aqiInfo(c.european_aqi);
+      $("aqi").innerHTML = info.text;
+      $("aqi-dot").style.background = info.color;
+      $("aqi-sub").innerHTML = "Indeks EAQI " + fmtTemp(c.european_aqi) +
+        " · PM2,5 " + fmt1(c.pm2_5) + " µg/m³ · PM10 " + fmt1(c.pm10) + " µg/m³";
+    }, function () {
+      $("aqi").innerHTML = "brak danych";
+      $("aqi-sub").innerHTML = "Nie udało się pobrać jakości powietrza.";
+    });
+  }
+
+  /* ---------- renderowanie ---------- */
+  function timePart(iso) { return iso ? iso.substring(11, 16) : "--:--"; }
+
+  function render(data) {
+    var loc = LOCATIONS[currentKey];
+    var c = data.current || {};
+    var daily = data.daily || {};
+    var hourly = data.hourly || {};
+    var isDay = c.is_day === 1;
+
+    document.body.className = isDay ? "" : "night";
+    $("place").innerHTML = loc.name;
+    $("place-sub").innerHTML = loc.sub;
+    $("temp").innerHTML = fmtTemp(c.temperature_2m);
+    $("now-icon").innerHTML = iconSvg(c.weather_code, isDay);
+    $("cond").innerHTML = condText(c.weather_code);
+
+    var feels = "Odczuwalna <b>" + fmtTemp(c.apparent_temperature) + "°C</b>";
+    if (daily.temperature_2m_max && daily.temperature_2m_min) {
+      feels += " · dziś od <b>" + fmtTemp(daily.temperature_2m_min[0]) + "°</b> do <b>" +
+        fmtTemp(daily.temperature_2m_max[0]) + "°C</b>";
+    }
+    $("feels").innerHTML = feels;
+
+    /* wiatr */
+    $("wind").innerHTML = fmtTemp(c.wind_speed_10m);
+    var rot = (c.wind_direction_10m || 0) + 180; /* strzałka pokazuje, dokąd wieje */
+    $("wind-arrow").innerHTML =
+      '<svg viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg">' +
+      '<g transform="rotate(' + rot + ' 12 12)">' +
+      '<polygon points="12,2 17,18 12,14.5 7,18" fill="#8fd0ff"/></g></svg>';
+    $("wind-sub").innerHTML = windDirText(c.wind_direction_10m || 0) +
+      " · porywy do " + fmtTemp(c.wind_gusts_10m) + " km/h";
+
+    $("humidity").innerHTML = fmtTemp(c.relative_humidity_2m);
+    $("humidity-sub").innerHTML = c.relative_humidity_2m >= 85 ? "bardzo wilgotno" :
+      (c.relative_humidity_2m >= 60 ? "wilgotno" :
+      (c.relative_humidity_2m >= 35 ? "umiarkowanie" : "suche powietrze"));
+
+    $("pressure").innerHTML = fmtTemp(c.pressure_msl);
+    $("pressure-sub").innerHTML = c.pressure_msl >= 1020 ? "wysokie" :
+      (c.pressure_msl >= 1005 ? "umiarkowane" : "niskie — możliwa zmiana pogody");
+
+    $("precip").innerHTML = fmt1(c.precipitation);
+    var rainToday = daily.precipitation_sum ? daily.precipitation_sum[0] : null;
+    var rainProb = daily.precipitation_probability_max ? daily.precipitation_probability_max[0] : null;
+    $("precip-sub").innerHTML = "dziś łącznie " + fmt1(rainToday) + " mm" +
+      (rainProb !== null && rainProb !== undefined ? " · szansa opadów " + fmtTemp(rainProb) + "%" : "");
+
+    $("clouds").innerHTML = fmtTemp(c.cloud_cover);
+    if (daily.sunrise && daily.sunset) {
+      $("sun-sub").innerHTML = "wschód " + timePart(daily.sunrise[0]) +
+        " · zachód " + timePart(daily.sunset[0]);
+    }
+
+    renderHours(hourly);
+    renderDays(daily);
+  }
+
+  function renderHours(hourly) {
+    if (!hourly.time) { return; }
+    var now = new Date();
+    var start = 0, i;
+    for (i = 0; i < hourly.time.length; i++) {
+      var t = hourly.time[i];
+      var d = new Date(t.substring(0, 4), t.substring(5, 7) - 1, t.substring(8, 10),
+                       t.substring(11, 13), 0, 0);
+      if (d.getTime() > now.getTime() - 30 * 60000) { start = i; break; }
+    }
+    var count = Math.min(12, hourly.time.length - start);
+    var html = "";
+    var temps = [];
+    for (i = 0; i < count; i++) {
+      var idx = start + i;
+      temps.push(hourly.temperature_2m[idx]);
+      var prob = hourly.precipitation_probability ? hourly.precipitation_probability[idx] : null;
+      html += '<div class="hour">' +
+        '<div class="h-time">' + (i === 0 ? "teraz" : timePart(hourly.time[idx])) + '</div>' +
+        '<div class="h-icon">' + iconSvg(hourly.weather_code[idx], hourly.is_day ? hourly.is_day[idx] === 1 : true) + '</div>' +
+        '<div class="h-temp">' + fmtTemp(hourly.temperature_2m[idx]) + '°</div>' +
+        '<div class="h-rain">' + (prob !== null && prob !== undefined && prob >= 10 ? prob + "%" : "") + '</div>' +
+        '</div>';
+    }
+    $("hours").innerHTML = html;
+    renderChart(temps);
+  }
+
+  function renderChart(temps) {
+    if (!temps.length) { $("chart").innerHTML = ""; return; }
+    var min = temps[0], max = temps[0], i;
+    for (i = 1; i < temps.length; i++) {
+      if (temps[i] < min) { min = temps[i]; }
+      if (temps[i] > max) { max = temps[i]; }
+    }
+    if (max - min < 2) { max += 1; min -= 1; }
+    var W = 720, H = 150, padX = 30, top = 34, bottom = 26;
+    var stepX = (W - padX * 2) / Math.max(1, temps.length - 1);
+    var points = "", labels = "";
+    for (i = 0; i < temps.length; i++) {
+      var x = padX + i * stepX;
+      var y = top + (max - temps[i]) / (max - min) * (H - top - bottom);
+      points += (i === 0 ? "" : " ") + x.toFixed(1) + "," + y.toFixed(1);
+      labels += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="#f5b942"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (y - 12).toFixed(1) + '" fill="#f2f7fc" ' +
+        'font-size="16" font-weight="600" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">' +
+        fmtTemp(temps[i]) + '°</text>';
+    }
+    $("chart").innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" ' +
+      'aria-label="Wykres temperatury na najbliższe 12 godzin">' +
+      '<polyline points="' + points + '" fill="none" stroke="#f5b942" stroke-width="3" ' +
+      'stroke-linejoin="round" stroke-linecap="round"/>' + labels + '</svg>';
+  }
+
+  function renderDays(daily) {
+    if (!daily.time) { return; }
+    var html = "";
+    for (var i = 0; i < daily.time.length; i++) {
+      var t = daily.time[i];
+      var d = new Date(t.substring(0, 4), t.substring(5, 7) - 1, t.substring(8, 10));
+      var prob = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+      var sum = daily.precipitation_sum ? daily.precipitation_sum[i] : null;
+      var rainLine = "";
+      if (prob !== null && prob !== undefined && prob >= 10) {
+        rainLine = prob + "%" + (sum ? " · " + fmt1(sum) + " mm" : "");
+      }
+      html += '<div class="day' + (i === 0 ? " today" : "") + '">' +
+        '<div class="d-name">' + (i === 0 ? "Dziś" : DAYS_SHORT[d.getDay()]) + '</div>' +
+        '<div class="d-date">' + d.getDate() + "." + pad(d.getMonth() + 1) + '</div>' +
+        '<div class="d-icon">' + iconSvg(daily.weather_code[i], true) + '</div>' +
+        '<div class="d-temp">' + fmtTemp(daily.temperature_2m_max[i]) + '° ' +
+        '<span class="min">' + fmtTemp(daily.temperature_2m_min[i]) + '°</span></div>' +
+        '<div class="d-rain">' + rainLine + '</div>' +
+        '<div class="d-wind">wiatr ' + fmtTemp(daily.wind_speed_10m_max[i]) + ' km/h</div>' +
+        '</div>';
+    }
+    $("days").innerHTML = html;
+  }
+
+  /* ---------- przełączanie lokalizacji ---------- */
+  function setLocation(key) {
+    currentKey = key;
+    $("btn-warszawa").className = "loc-btn" + (key === "warszawa" ? " active" : "");
+    $("btn-kamienczyk").className = "loc-btn" + (key === "kamienczyk" ? " active" : "");
+    $("place").innerHTML = LOCATIONS[key].name;
+    $("place-sub").innerHTML = LOCATIONS[key].sub;
+    loadWeather();
+  }
+  $("btn-warszawa").onclick = function () { setLocation("warszawa"); };
+  $("btn-kamienczyk").onclick = function () { setLocation("kamienczyk"); };
+  $("btn-refresh").onclick = function () { loadWeather(); };
+
+  /* ---------- panel GitHub + pobieranie pliku ---------- */
+  $("btn-github").onclick = function () {
+    var panel = $("github-panel");
+    panel.className = panel.className.indexOf("open") >= 0 ? "github-panel" : "github-panel open";
+    if (panel.className.indexOf("open") >= 0 && panel.scrollIntoView) {
+      panel.scrollIntoView();
+    }
+  };
+  $("btn-close-github").onclick = function () { $("github-panel").className = "github-panel"; };
+
+  $("btn-download").onclick = function () {
+    var note = $("download-note");
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    try {
+      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      var url = (window.URL || window.webkitURL).createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { (window.URL || window.webkitURL).revokeObjectURL(url); }, 4000);
+      note.innerHTML = "Plik <code>index.html</code> pobrany. Wgraj go do repozytorium na GitHubie " +
+        "i włącz GitHub Pages (Settings → Pages → gałąź main).";
+    } catch (e) {
+      note.innerHTML = "Ta przeglądarka nie pozwala pobrać pliku (np. stary Safari na iPadzie 2). " +
+        "Otwórz tę stronę na komputerze lub nowszym iPadzie i pobierz plik tam.";
+    }
+  };
+
+  /* ---------- start ---------- */
+  tickClock();
+  setInterval(tickClock, 1000);
+  setLocation(currentKey);
+  setInterval(loadWeather, 15 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { loadWeather(); }
+  }, false);
+})();
+</script>
+</body>
+</html>
