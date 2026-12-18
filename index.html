@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -289,6 +292,18 @@
     .btn { font-size: 15px; padding: 9px 16px; min-height: 40px; }
   }
 </style>
+<script>
+/* Ikona na ekranie początkowym iOS 9 potrafi trzymać starą kopię strony.
+   Przy każdym uruchomieniu bez parametru odswiez przeładowujemy adres
+   z bieżącym znacznikiem czasu, żeby zawsze pobrać najnowszą wersję. */
+(function () {
+  if (!/[?&]odswiez=/.test(window.location.search)) {
+    var sep = window.location.search ? "&" : "?";
+    window.location.replace(window.location.pathname + window.location.search +
+      sep + "odswiez=" + (new Date()).getTime());
+  }
+}());
+</script>
 </head>
 <body>
 <div class="wrap">
