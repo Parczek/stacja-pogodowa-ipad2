@@ -1,0 +1,28 @@
+name: Aktualizacja pogody
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pogoda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz pogodę z Open-Meteo
+        run: python3 pobierz_pogode.py
+      - name: Zapisz pogoda.json w repozytorium
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pogoda.json
+          if git diff --cached --quiet; then
+            echo "Brak zmian."
+          else
+            git commit -m "Aktualizacja pogody"
+            git push
+          fi
