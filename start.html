@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pogoda">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Pogoda</title>
+<style>
+  body { margin:0; background:#0b1d33; color:#f2f7fc; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; text-align:center; padding-top:120px; }
+  a { color:#f5b942; font-size:24px; }
+  p { font-size:19px; color:#cfe3f5; }
+</style>
+<script>
+(function () {
+  var q = window.location.search || "";
+  var sep = q ? "&" : "?";
+  window.location.replace("index.html" + q + sep + "odswiez=" + (new Date()).getTime());
+}());
+</script>
+</head>
+<body>
+<p>Otwieram stację pogodową…</p>
+<p><a href="index.html">Dotknij, jeśli strona sama się nie otworzy</a></p>
+</body>
+</html>
