@@ -6,6 +6,7 @@ a nie bezpośrednio z api.open-meteo.com, którego certyfikat stary iOS 9
 może odrzucać.
 """
 import json
+import re
 import urllib.request
 from datetime import datetime, timezone
 
@@ -48,8 +49,23 @@ def main():
         except Exception:
             entry["air"] = None
         out["locations"][key] = entry
+    payload = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     with open("pogoda.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(payload)
+    # Osadź te same dane w index.html, żeby strona pokazywała pogodę
+    # nawet wtedy, gdy iPad chwilowo nie pobierze pogoda.json.
+    try:
+        with open("index.html", encoding="utf-8") as f:
+            page = f.read()
+        block = '<script type="application/json" id="embedded-data">' + payload + "</script>"
+        page2 = re.sub(
+            r'<script type="application/json" id="embedded-data">.*?</script>',
+            lambda m: block, page, flags=re.S)
+        if page2 != page:
+            with open("index.html", "w", encoding="utf-8") as f:
+                f.write(page2)
+    except OSError:
+        pass
     print("Zapisano pogoda.json:", out["generated_utc"])
 
 
