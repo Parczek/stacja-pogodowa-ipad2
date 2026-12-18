@@ -450,9 +450,41 @@
     $("status-text").innerHTML = text;
   }
 
+  /* Dane pobieramy najpierw z pliku pogoda.json leżącego obok strony
+     (aktualizowanego co 15 minut przez GitHub Actions). iPad 2 z iOS 9
+     może odrzucać certyfikat api.open-meteo.com, a z GitHub Pages łączy
+     się bez problemu. Bezpośrednie API zostaje jako zapas. */
+  var bundleCache = null;
+
+  function applyBundle(bundle) {
+    var entry = bundle && bundle.locations ? bundle.locations[currentKey] : null;
+    if (!entry || !entry.weather) { return false; }
+    render(entry.weather);
+    lastGoodAt = new Date();
+    hasData = true;
+    $("error-box").style.display = "none";
+    setStatus("ok", "Aktualizacja: " + pad(lastGoodAt.getHours()) + ":" + pad(lastGoodAt.getMinutes()) +
+      " · " + LOCATIONS[currentKey].name);
+    if (entry.air) { renderAir(entry.air); }
+    return true;
+  }
+
   function loadWeather() {
     var loc = LOCATIONS[currentKey];
     setStatus("", "Pobieranie danych dla: " + loc.name + "…");
+    if (bundleCache && applyBundle(bundleCache)) {
+      /* pokazane z pamięci podręcznej; poniżej odświeżamy w tle */
+    }
+    getJson("pogoda.json?t=" + (new Date()).getTime(), function (bundle) {
+      bundleCache = bundle;
+      if (!applyBundle(bundle)) { loadWeatherDirect(); }
+    }, function () {
+      loadWeatherDirect();
+    });
+  }
+
+  function loadWeatherDirect() {
+    var loc = LOCATIONS[currentKey];
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.lat +
       "&longitude=" + loc.lon +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
@@ -479,20 +511,22 @@
         $("cond").innerHTML = "Brak danych";
       }
     });
-    loadAir(loc);
+    loadAirDirect(loc);
   }
 
-  function loadAir(loc) {
+  function renderAir(data) {
+    var c = data.current || {};
+    var info = aqiInfo(c.european_aqi);
+    $("aqi").innerHTML = info.text;
+    $("aqi-dot").style.background = info.color;
+    $("aqi-sub").innerHTML = "Indeks EAQI " + fmtTemp(c.european_aqi) +
+      " · PM2,5 " + fmt1(c.pm2_5) + " µg/m³ · PM10 " + fmt1(c.pm10) + " µg/m³";
+  }
+
+  function loadAirDirect(loc) {
     var url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + loc.lat +
       "&longitude=" + loc.lon + "&current=european_aqi,pm2_5,pm10&timezone=Europe%2FWarsaw";
-    getJson(url, function (data) {
-      var c = data.current || {};
-      var info = aqiInfo(c.european_aqi);
-      $("aqi").innerHTML = info.text;
-      $("aqi-dot").style.background = info.color;
-      $("aqi-sub").innerHTML = "Indeks EAQI " + fmtTemp(c.european_aqi) +
-        " · PM2,5 " + fmt1(c.pm2_5) + " µg/m³ · PM10 " + fmt1(c.pm10) + " µg/m³";
-    }, function () {
+    getJson(url, renderAir, function () {
       $("aqi").innerHTML = "brak danych";
       $("aqi-sub").innerHTML = "Nie udało się pobrać jakości powietrza.";
     });
