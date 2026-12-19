@@ -7,6 +7,7 @@ może odrzucać.
 """
 import json
 import re
+import time
 import urllib.request
 from datetime import datetime, timezone
 
@@ -50,7 +51,7 @@ LOCATIONS = {
 }
 
 WEATHER = (
-    "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+    "https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}"
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,"
     "precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,"
     "wind_direction_10m,wind_gusts_10m"
@@ -60,15 +61,24 @@ WEATHER = (
     "&timezone=Europe%2FWarsaw&forecast_days=7"
 )
 AIR = (
-    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}"
-    "&longitude={lon}&current=european_aqi,pm2_5,pm10&timezone=Europe%2FWarsaw"
+    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lats}"
+    "&longitude={lons}&current=european_aqi,pm2_5,pm10&timezone=Europe%2FWarsaw"
 )
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "stacja-pogodowa-ipad2"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    # Jedno zapytanie dla wszystkich miejscowości naraz (współrzędne po przecinku)
+    # zamiast 72 osobnych — te przekraczały limity Open-Meteo i workflow padał.
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "stacja-pogodowa-ipad2"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            last = exc
+            time.sleep(5 * (attempt + 1))
+    raise last
 
 
 def main():
@@ -76,13 +86,23 @@ def main():
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "locations": {},
     }
-    for key, (lat, lon) in LOCATIONS.items():
-        entry = {"weather": get_json(WEATHER.format(lat=lat, lon=lon))}
-        try:
-            entry["air"] = get_json(AIR.format(lat=lat, lon=lon))
-        except Exception:
-            entry["air"] = None
-        out["locations"][key] = entry
+    keys = list(LOCATIONS)
+    lats = ",".join(str(LOCATIONS[k][0]) for k in keys)
+    lons = ",".join(str(LOCATIONS[k][1]) for k in keys)
+    weather = get_json(WEATHER.format(lats=lats, lons=lons))
+    if not isinstance(weather, list):
+        weather = [weather]
+    try:
+        air = get_json(AIR.format(lats=lats, lons=lons))
+        if not isinstance(air, list):
+            air = [air]
+    except Exception:
+        air = [None] * len(keys)
+    for i, key in enumerate(keys):
+        out["locations"][key] = {
+            "weather": weather[i],
+            "air": air[i] if i < len(air) else None,
+        }
     payload = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     with open("pogoda.json", "w", encoding="utf-8") as f:
         f.write(payload)
