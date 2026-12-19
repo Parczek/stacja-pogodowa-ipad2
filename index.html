@@ -1067,7 +1067,7 @@
     setSky(c.weather_code, isDay);
     $("place").innerHTML = loc.name;
     $("place-sub").innerHTML = loc.sub;
-    $("temp").innerHTML = fmt1(c.temperature_2m);
+    $("temp").innerHTML = fmt1(c.temperature_2m).replace(",", ".");
     lastCurrent = c; updateFace();
     $("now-icon").innerHTML = iconSvg(c.weather_code, isDay);
     $("cond").innerHTML = condText(c.weather_code);
