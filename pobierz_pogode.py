@@ -12,7 +12,41 @@ from datetime import datetime, timezone
 
 LOCATIONS = {
     "warszawa": (52.2084, 21.0557),
-    "kamienczyk": (52.6025, 21.5396),
+    "krakow": (50.0647, 19.945),
+    "lodz": (51.7592, 19.456),
+    "wroclaw": (51.1079, 17.0385),
+    "poznan": (52.4064, 16.9252),
+    "gdansk": (54.352, 18.6466),
+    "szczecin": (53.4285, 14.5528),
+    "bydgoszcz": (53.1235, 18.0084),
+    "lublin": (51.2465, 22.5684),
+    "bialystok": (53.1325, 23.1688),
+    "katowice": (50.2649, 19.0238),
+    "gdynia": (54.5189, 18.5305),
+    "czestochowa": (50.8118, 19.1203),
+    "radom": (51.4027, 21.1471),
+    "torun": (53.0138, 18.5984),
+    "kielce": (50.8661, 20.6286),
+    "rzeszow": (50.0412, 21.9991),
+    "olsztyn": (53.7784, 20.4801),
+    "opole": (50.6751, 17.9213),
+    "zielona-gora": (51.9356, 15.5062),
+    "gorzow": (52.7368, 15.2288),
+    "plock": (52.5463, 19.7065),
+    "elblag": (54.1522, 19.4088),
+    "walbrzych": (50.7714, 16.2843),
+    "wloclawek": (52.6483, 19.0677),
+    "tarnow": (50.0121, 20.9858),
+    "kalisz": (51.7611, 18.091),
+    "koszalin": (54.1944, 16.1722),
+    "legnica": (51.207, 16.1553),
+    "slupsk": (54.4641, 17.0287),
+    "nowy-sacz": (49.6216, 20.697),
+    "konin": (52.223, 18.2511),
+    "siedlce": (52.1677, 22.2902),
+    "suwalki": (54.1115, 22.9308),
+    "wyszkow": (52.594, 21.459),
+    "zakopane": (49.2992, 19.9496),
 }
 
 WEATHER = (
@@ -57,7 +91,10 @@ def main():
     try:
         with open("index.html", encoding="utf-8") as f:
             page = f.read()
-        block = '<script type="application/json" id="embedded-data">' + payload + "</script>"
+        embedded = {"generated_utc": out["generated_utc"],
+                    "locations": {"warszawa": out["locations"]["warszawa"]}}
+        block = ('<script type="application/json" id="embedded-data">' +
+                 json.dumps(embedded, ensure_ascii=False, separators=(",", ":")) + "</script>")
         page2 = re.sub(
             r'<script type="application/json" id="embedded-data">.*?</script>',
             lambda m: block, page, flags=re.S)
