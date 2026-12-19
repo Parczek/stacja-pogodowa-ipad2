@@ -110,6 +110,14 @@ def main():
     # który potrafi cache'ować XHR mimo parametru w adresie.
     with open("pogoda.js", "w", encoding="utf-8") as f:
         f.write("window.POGODA=" + payload + ";")
+    # Małe pliki per miejscowość — główna droga pobrania na iPadzie 2.
+    import os
+    os.makedirs("dane", exist_ok=True)
+    for key, entry in out["locations"].items():
+        one = json.dumps({"generated_utc": out["generated_utc"], "entry": entry},
+                         ensure_ascii=False, separators=(",", ":"))
+        with open(os.path.join("dane", key + ".js"), "w", encoding="utf-8") as f:
+            f.write("window.POGODA_LOC=" + one + ";")
     # Osadź te same dane w index.html, żeby strona pokazywała pogodę
     # nawet wtedy, gdy iPad chwilowo nie pobierze pogoda.json.
     try:
