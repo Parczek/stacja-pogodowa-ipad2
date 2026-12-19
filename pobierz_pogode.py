@@ -106,6 +106,10 @@ def main():
     payload = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     with open("pogoda.json", "w", encoding="utf-8") as f:
         f.write(payload)
+    # Ta sama treść jako skrypt — zapasowa droga pobrania dla starego Safari,
+    # który potrafi cache'ować XHR mimo parametru w adresie.
+    with open("pogoda.js", "w", encoding="utf-8") as f:
+        f.write("window.POGODA=" + payload + ";")
     # Osadź te same dane w index.html, żeby strona pokazywała pogodę
     # nawet wtedy, gdy iPad chwilowo nie pobierze pogoda.json.
     try:
