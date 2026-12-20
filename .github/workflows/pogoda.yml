@@ -2,27 +2,39 @@ name: Aktualizacja pogody
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: aktualizacja-pogody
+  cancel-in-progress: true
+
 jobs:
   pogoda:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Pobierz pogodę z Open-Meteo
-        run: python3 pobierz_pogode.py
-      - name: Zapisz pogoda.json w repozytorium
+      - name: Pobieraj pogodę co 8 minut (GitHub opóźnia harmonogram)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pogoda.json pogoda.js dane index.html
-          if git diff --cached --quiet; then
-            echo "Brak zmian."
-          else
-            git commit -m "Aktualizacja pogody"
-            git push
-          fi
+          for i in 1 2 3 4; do
+            echo "Próba $i: $(date -u +%H:%M:%S) UTC"
+            if python3 pobierz_pogode.py; then
+              git add pogoda.json pogoda.js dane index.html
+              if git diff --cached --quiet; then
+                echo "Brak zmian."
+              else
+                git commit -m "Aktualizacja pogody"
+                git pull --rebase origin main || true
+                git push || echo "Push nieudany, spróbuję w następnej próbie."
+              fi
+            else
+              echo "Pobranie nieudane, spróbuję w następnej próbie."
+            fi
+            if [ "$i" -lt 4 ]; then sleep 480; fi
+          done
